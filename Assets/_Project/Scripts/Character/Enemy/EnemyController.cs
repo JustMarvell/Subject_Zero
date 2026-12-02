@@ -4,6 +4,7 @@ using UnityEngine.AI;
 using SubjectZero.Core;
 using SubjectZero.Character.Player;
 using SubjectZero.Telemetry;
+using SubjectZero.World;
 
 namespace SubjectZero.Character.Enemy
 {
@@ -23,6 +24,7 @@ namespace SubjectZero.Character.Enemy
         public NavMeshAgent Agent { get; private set; }
         public StateMachine StateMachine { get; private set; }
         public EnemyPerception Perception { get; private set; }
+        public BarricadePoint BreakTarget { get; private set; }
         public Vector3 LastKnownPlayerPosition { get; set; }
 
         public EnemyPatrolState PatrolState { get; private set; }
@@ -30,12 +32,16 @@ namespace SubjectZero.Character.Enemy
         public EnemySearchState SearchState { get; private set; }
         public EnemyChaseState ChaseState { get; private set; }
         public EnemyLostState LostState { get; private set; }
+        public EnemyStunState StunState { get; private set; }
+        public EnemyBreakState BreakState { get; private set; }
 
         public float CurrentPatrolSpeed { get; private set; }
         public float CurrentAlertSpeed { get; private set; }
         public float CurrentSearchSpeed { get; private set; }
         public float CurrentChaseSpeed { get; private set; }
         public float CurrentVisionRange { get; private set; }
+        public float CurrentStunDuration { get; private set; }
+        public float CurrentBreakDuration { get; private set; }
 
         public bool IsInSafeState =>
             StateMachine.CurrentState == PatrolState || StateMachine.CurrentState == LostState;
@@ -56,12 +62,16 @@ namespace SubjectZero.Character.Enemy
             SearchState = new EnemySearchState(this);
             ChaseState = new EnemyChaseState(this);
             LostState = new EnemyLostState(this);
+            StunState = new EnemyStunState(this);
+            BreakState = new EnemyBreakState(this);
 
             CurrentPatrolSpeed = config.patrolSpeed;
             CurrentAlertSpeed = config.alertSpeed;
             CurrentSearchSpeed = config.searchSpeed;
             CurrentChaseSpeed = config.chaseSpeed;
             CurrentVisionRange = config.visionRange;
+            CurrentStunDuration = config.stunDuration;
+            CurrentBreakDuration = config.barricadeBreakTime;
         }
 
         private void Start()
@@ -106,6 +116,10 @@ namespace SubjectZero.Character.Enemy
 
             float visionFactor = 1f - 0.2f * score;
             CurrentVisionRange = Mathf.Clamp(config.visionRange * visionFactor, 5f, 10f);
+
+            CurrentStunDuration = Mathf.Clamp(config.stunDuration * (1f + 0.5f * score), 1.5f, 5f);
+
+            CurrentBreakDuration = Mathf.Clamp(config.barricadeBreakTime * (1f + 0.5f * score), 3f, 8f);
         }
 
         public void SetPatrolRoute(PatrolRoute route)
@@ -137,6 +151,36 @@ namespace SubjectZero.Character.Enemy
         {
             IsZoneActive = false; // already gates StateMachine.Tick()/FixedTick() in Update/FixedUpdate
             Agent.enabled = false;
+        }
+
+        /// <summary>Sends the entity to investigate a noise. Returns true if it was redirected.</summary>
+        public bool InvestigateNoise(Vector3 position, float maxRange)
+        {
+            if (!IsZoneActive) return false;
+            if ((position - transform.position).sqrMagnitude > maxRange * maxRange) return false;
+            if (StateMachine.CurrentState == ChaseState && Perception.CanSeePlayer()) return false;
+
+            LastKnownPlayerPosition = position;
+            if (StateMachine.CurrentState == SearchState) SearchState.Recenter(position);
+            else StateMachine.ChangeState(SearchState);
+            return true;
+        }
+
+        public bool TryStun()
+        {
+            if (!IsZoneActive || StateMachine.CurrentState == StunState) return false;
+            StateMachine.ChangeState(StunState);
+            return true;
+        }
+
+        public bool TryBreak(BarricadePoint target)
+        {
+            var state = StateMachine.CurrentState;
+            if (!IsZoneActive || state == StunState || state == BreakState) return false;
+
+            BreakTarget = target;
+            StateMachine.ChangeState(BreakState);
+            return true;
         }
     }
 }

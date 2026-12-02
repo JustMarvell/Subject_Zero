@@ -56,5 +56,13 @@ namespace SubjectZero.Character.Enemy
 
         public void FixedTick() { }
         public void Exit() { }
+
+        /// <summary>Moves an active search to a new spot, e.g. after a noise.</summary>
+        public void Recenter(Vector3 center)
+        {
+            _searchCenter = center;
+            _timer = 0f;
+            PickRandomSearchPoint();
+        }
     }
 }

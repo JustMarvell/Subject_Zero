@@ -50,6 +50,9 @@ namespace SubjectZero.Character.Enemy
             if (player.IsPlayingAudioLog && distance <= _enemy.Config.audioLogHearingRange)
                 return true;
 
+            if (player.IsBreathAudible && distance <= _enemy.Config.breathHearingRange)
+                return true;
+
             if (player.IsHidden) return false;
 
             float playerNoise01 = player.CurrentNoiseLevel01;

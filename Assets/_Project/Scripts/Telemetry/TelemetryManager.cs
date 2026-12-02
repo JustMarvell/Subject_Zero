@@ -46,6 +46,9 @@ namespace SubjectZero.Telemetry
         private readonly List<float> _directionChangeTimestamps = new();
         private readonly List<(float start, float end)> _darkIntervals = new();
         private readonly List<(float start, float end)> _readingIntervals = new();
+        private readonly List<float> _fightBackTimestamps = new();
+        private readonly List<float> _stunAttemptTimestamps = new();
+        private readonly List<float> _stunSuccessTimestamps = new();
 
         private bool _isHiding;
         private bool _isReading;
@@ -238,7 +241,9 @@ namespace SubjectZero.Telemetry
                 resource_usage_rate = RatePerMinute(_resourceConsumedTimestamps, windowStart),
                 idle_ratio = IntervalRatio(_idleIntervals, _isIdle, _currentIdleStart, windowStart),
                 reading_ratio = IntervalRatio(_readingIntervals, _isReading, _currentReadingStart, windowStart),
-                darkness_ratio = IntervalRatio(_darkIntervals, _isDark, _currentDarkStart, windowStart)
+                darkness_ratio = IntervalRatio(_darkIntervals, _isDark, _currentDarkStart, windowStart),
+                fight_back_rate = RatePerMinute(_fightBackTimestamps, windowStart),
+                stun_success_rate = StunSuccessRate(windowStart),
             };
 
             sample.stress_score = StressScoreCalculator.ComputeScore(sample, _weights);
@@ -256,6 +261,14 @@ namespace SubjectZero.Telemetry
             foreach (float t in timestamps)
                 if (t >= windowStart) count++;
             return count / (rollingWindowSeconds / 60f);
+        }
+
+        private float StunSuccessRate(float windowStart)
+        {
+            int attempts = 0, successes = 0;
+            foreach (float t in _stunAttemptTimestamps) if (t >= windowStart) attempts++;
+            foreach (float t in _stunSuccessTimestamps) if (t >= windowStart) successes++;
+            return attempts > 0 ? (float)successes / attempts : 0f;
         }
 
         private float AverageReactionTime(float windowStart)
@@ -297,6 +310,30 @@ namespace SubjectZero.Telemetry
             {
                 Debug.LogError($"[TelemetryManager] Failed to write sample: {e.Message}");
             }
+        }
+
+        /// <summary>Any fight-back action: throw, barricade, etc.</summary>
+        public void RecordFightBack()
+        {
+            _fightBackTimestamps.Add(SessionTime);
+            RegisterReaction();
+        }
+
+        /// <summary>A flashlight stun attempt. success = the monster was actually stunned.</summary>
+        public void RecordStun(bool success)
+        {
+            _fightBackTimestamps.Add(SessionTime);
+            _stunAttemptTimestamps.Add(SessionTime);
+            if (success) _stunSuccessTimestamps.Add(SessionTime);
+            RegisterReaction();
+        }
+
+        // Counts a fight-back as the player's reaction to a threat, so reaction time isn't over-reported.
+        private void RegisterReaction()
+        {
+            if (!_pendingStimulusTime.HasValue) return;
+            _reactionSamples.Add((SessionTime, (SessionTime - _pendingStimulusTime.Value) * 1000f));
+            _pendingStimulusTime = null;
         }
     }
 }

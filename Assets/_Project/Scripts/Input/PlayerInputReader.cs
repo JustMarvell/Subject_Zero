@@ -27,6 +27,9 @@ namespace SubjectZero.Input
         private InputAction _interactAction;
         private InputAction _flashlightAction;
         private InputAction _pauseAction;
+        private InputAction _holdBreathAction;
+        private InputAction _throwAction;
+        private InputAction _focusAction;
 
         public Vector2 MoveInput => _moveAction?.ReadValue<Vector2>() ?? Vector2.zero;
         public Vector2 LookInput => _lookAction?.ReadValue<Vector2>() ?? Vector2.zero;
@@ -36,6 +39,9 @@ namespace SubjectZero.Input
         public bool InteractPressedThisFrame => _interactAction != null && _interactAction.WasPerformedThisFrame();
         public bool FlashlightPressedThisFrame => _flashlightAction != null && _flashlightAction.WasPerformedThisFrame();
         public bool PausePressedThisFrame => _pauseAction != null && _pauseAction.WasPerformedThisFrame();
+        public bool HoldBreathHeld => _holdBreathAction != null && _holdBreathAction.IsPressed();
+        public bool ThrowPressedThisFrame => _throwAction != null && _throwAction.WasPerformedThisFrame();
+        public bool FocusHeld => _focusAction != null && _focusAction.IsPressed();
 
         private void OnEnable()
         {
@@ -55,6 +61,9 @@ namespace SubjectZero.Input
             _interactAction = _map.FindAction("Interact");
             _flashlightAction = _map.FindAction("Flashlight");
             _pauseAction = _map.FindAction("Pause");
+            _holdBreathAction = _map.FindAction("HoldBreath");
+            _throwAction = _map.FindAction("Throw");
+            _focusAction = _map.FindAction("FlashFocus");
 
             if (_moveAction == null || _lookAction == null || _sprintAction == null || _sneakAction == null || _crouchAction == null || _interactAction == null || _flashlightAction == null || _pauseAction == null)
                 Debug.LogError($"[PlayerInputReader] One or more actions not found in map '{actionMapName}'. Check names in the .inputactions asset.");

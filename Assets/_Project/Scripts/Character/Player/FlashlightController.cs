@@ -21,6 +21,9 @@ namespace SubjectZero.Character.Player
             ? Mathf.Clamp01(_currentBattery / config.capacitySeconds)
             : 0f;
 
+        public bool IsOn => _isOn;
+        public void Drain(float seconds) => _currentBattery = Mathf.Max(0f, _currentBattery - seconds);
+
         private void Awake()
         {
             _currentBattery = config.capacitySeconds;

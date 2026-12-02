@@ -65,7 +65,7 @@ namespace MimicSpace
 
         private void ResetMimic()
         {
-            foreach (Leg g in GameObject.FindObjectsByType<Leg>(FindObjectsSortMode.None))
+            foreach (Leg g in GetComponentsInChildren<Leg>(true))
             {
                 Destroy(g.gameObject);
             }

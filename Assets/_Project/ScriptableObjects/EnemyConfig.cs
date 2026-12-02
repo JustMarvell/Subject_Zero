@@ -50,5 +50,14 @@ namespace SubjectZero.Character.Enemy
         [Header("Audio Log Hearing")]
         [Tooltip("Much shorter than hearingRangeMax - an audio log is quieter than footsteps/sprint/flashlight.")]
         public float audioLogHearingRange = 5f;
+
+        [Header("Breath Hearing")]
+        public float breathHearingRange = 4f;
+
+        [Header("Stun")]
+        public float stunDuration = 3f;
+
+        [Header("Barricade")]
+        public float barricadeBreakTime = 5f;
     }
 }

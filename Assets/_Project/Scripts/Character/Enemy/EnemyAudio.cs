@@ -8,11 +8,18 @@ namespace SubjectZero.Character.Enemy
     public class EnemyAudio : MonoBehaviour
     {
         [SerializeField] private EnemyController enemy;
+
+        [Space]
+
         [SerializeField] private AudioClip patrolAmbience;
         [SerializeField] private AudioClip alertStinger;
         [SerializeField] private AudioClip alertLoop;
         [SerializeField] private AudioClip chaseStinger;
         [SerializeField] private AudioClip chaseLoop;
+        [SerializeField] private AudioClip stunScreech;
+
+        [Space]
+
         [SerializeField] private AudioMixerGroup ambienceGroup;
 
         private const string LoopChannel = "entity_tension";
@@ -44,6 +51,11 @@ namespace SubjectZero.Character.Enemy
             else if (newState == enemy.LostState)
             {
                 AudioManager.Instance.StopLoop(LoopChannel, 1f);
+            }
+            else if (newState == enemy.StunState)
+            {
+                AudioManager.Instance.PlaySfx3D(stunScreech, transform.position, 1f);
+                AudioManager.Instance.StopLoop(LoopChannel, 0.3f);
             }
         }
     }

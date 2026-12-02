@@ -30,6 +30,7 @@ namespace SubjectZero.Character.Player
         public bool IsFlashlightOn { get; set; }
         public bool InputLocked { get; private set; }
         public bool IsPlayingAudioLog { get; set; }
+        public bool IsBreathAudible { get; set; }
 
         /// <summary>
         /// 0-1 noise level for the player's current movement, factoring in crouch.

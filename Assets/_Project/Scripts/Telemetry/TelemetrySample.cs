@@ -24,6 +24,8 @@ namespace SubjectZero.Telemetry
         public float stress_score;
         public float darkness_ratio;
         public float reading_ratio;
+        public float fight_back_rate;
+        public float stun_success_rate;
         public string difficulty_label;
     }
 }
