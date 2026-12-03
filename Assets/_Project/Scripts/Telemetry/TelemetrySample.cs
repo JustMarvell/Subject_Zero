@@ -12,6 +12,7 @@ namespace SubjectZero.Telemetry
         public string session_id;
         public float session_time;
         public string zone;
+        public string last_spawn_type;
 
         public float death_rate;
         public float near_miss_rate;
@@ -27,7 +28,9 @@ namespace SubjectZero.Telemetry
         public float fight_back_rate;
         public float stun_success_rate;
         public string difficulty_label;
+        public float monster_presence_ratio;
 
         public int layout_seed, lock_count, battery_count, hiding_count;
+        public int spawn_count, slip_in_count;
     }
 }

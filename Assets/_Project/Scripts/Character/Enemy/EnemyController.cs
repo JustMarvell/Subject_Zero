@@ -5,6 +5,7 @@ using SubjectZero.Core;
 using SubjectZero.Character.Player;
 using SubjectZero.Telemetry;
 using SubjectZero.World;
+using SubjectZero.Audio;
 
 namespace SubjectZero.Character.Enemy
 {
@@ -42,10 +43,12 @@ namespace SubjectZero.Character.Enemy
         public float CurrentVisionRange { get; private set; }
         public float CurrentStunDuration { get; private set; }
         public float CurrentBreakDuration { get; private set; }
+        public float? Difficulty { get; private set; }
 
         public bool IsInSafeState =>
             StateMachine.CurrentState == PatrolState || StateMachine.CurrentState == LostState;
         public bool IsZoneActive { get; private set; }
+        public bool IsPatrolling => IsZoneActive && StateMachine.CurrentState == PatrolState;
 
 
         /// <summary>Stub hook - later phases (GameManager, respawn/checkpoint system) will subscribe here.</summary>
@@ -181,6 +184,25 @@ namespace SubjectZero.Character.Enemy
             BreakTarget = target;
             StateMachine.ChangeState(BreakState);
             return true;
+        }
+
+        public void Despawn()
+        {
+            IsZoneActive = false;
+            AudioManager.Instance?.StopLoop("entity_tension", 1f);
+            gameObject.SetActive(false);
+        }
+
+        public void SpawnAt(Vector3 position)
+        {
+            gameObject.SetActive(true);
+            Agent.enabled = true;
+            Agent.Warp(position);
+            IsZoneActive = true;
+
+            PatrolState.ResumeFromNearest(position);
+            StateMachine.ChangeState(null);   // force Patrol to re-enter
+            StateMachine.ChangeState(PatrolState);
         }
     }
 }

@@ -40,6 +40,19 @@ namespace SubjectZero.Character.Enemy
             if (wp != null) _enemy.Agent.SetDestination(wp.position);
         }
 
+        public void ResumeFromNearest(Vector3 position)
+        {
+            PatrolRoute route = _enemy.PatrolRoute;
+            if (route == null) return;
+
+            float best = float.MaxValue;
+            for (int i = 0; i < route.WaypointCount; i++)
+            {
+                float d = (route.GetWaypoint(i).position - position).sqrMagnitude;
+                if (d < best) { best = d; _waypointIndex = i; }
+            }
+        }
+
         public void FixedTick() { }
         public void Exit() { }
     }

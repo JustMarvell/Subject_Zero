@@ -45,7 +45,7 @@ namespace SubjectZero.Interaction.Examples
         public void EntityOpen() => SetOpen(true);
         public void EntityClose() => SetOpen(false);
 
-        private bool HasKey => string.IsNullOrEmpty(requiredItemId) || (PlayerKeyItems.Instance != null && PlayerKeyItems.Instance.HasItem(requiredItemId));
+        public bool HasKey => string.IsNullOrEmpty(requiredItemId) || (PlayerKeyItems.Instance != null && PlayerKeyItems.Instance.HasItem(requiredItemId));
 
         // Always usable from inside the room, so the player can't be trapped.
         private bool IsUsable => HasKey ||

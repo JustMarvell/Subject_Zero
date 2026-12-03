@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using SubjectZero.Character.Player;
+using SubjectZero.Core;
 
 namespace SubjectZero.Telemetry
 {
@@ -49,18 +50,23 @@ namespace SubjectZero.Telemetry
         private readonly List<float> _fightBackTimestamps = new();
         private readonly List<float> _stunAttemptTimestamps = new();
         private readonly List<float> _stunSuccessTimestamps = new();
+        private readonly List<(float start, float end)> _presentIntervals = new();
 
         private bool _isHiding;
         private bool _isReading;
+        private bool _isIdle;
+        private bool _isPresent;
+        private bool _isDark;
         private float _currentHideStart;
         private float _currentReadingStart;
-        private bool _isIdle;
-        private bool _isDark;
         private float _currentIdleStart;
         private float _currentDarkStart;
+        private float _presentStart;
         private Vector3 _lastMoveDir;
 
         private int _seed, _locks, _batteries, _hiding;
+        private int _spawnCount, _slipIns;
+        private string _lastSpawn = "";
 
         private float? _pendingStimulusTime;
         private PlayerController.LocomotionMode _lastLocomotionMode;
@@ -101,6 +107,7 @@ namespace SubjectZero.Telemetry
             TrackMovementErraticism();
             TrackIdleState();
             TrackReactionWindow();
+            TrackPresence();
 
             _samplingTimer += Time.deltaTime;
             if (_samplingTimer >= samplingInterval)
@@ -168,6 +175,19 @@ namespace SubjectZero.Telemetry
         public void RecordDeath() => _deathTimestamps.Add(SessionTime);
 
         public void RecordNearMiss() => _nearMissTimestamps.Add(SessionTime);
+        public void RecordSpawn(string type) { _spawnCount++; _lastSpawn = type; }
+        public void RecordSlipIn() => _slipIns++;
+
+        private void TrackPresence()
+        {
+            var entity = GameManager.Instance != null ? GameManager.Instance.Entity : null;
+            bool present = entity != null && entity.gameObject.activeInHierarchy;
+            if (present == _isPresent) return;
+
+            if (present) _presentStart = SessionTime;
+            else _presentIntervals.Add((_presentStart, SessionTime));
+            _isPresent = present;
+        }
 
         /// <summary>Call the moment a threat/stimulus first appears (e.g. entity enters Alert).</summary>
         public void ArmReactionWindow()
@@ -252,6 +272,10 @@ namespace SubjectZero.Telemetry
                 lock_count = _locks,
                 battery_count = _batteries,
                 hiding_count = _hiding,
+                monster_presence_ratio = IntervalRatio(_presentIntervals, _isPresent, _presentStart, windowStart),
+                spawn_count = _spawnCount,
+                slip_in_count = _slipIns,
+                last_spawn_type = _lastSpawn,
             };
 
             sample.stress_score = StressScoreCalculator.ComputeScore(sample, _weights);

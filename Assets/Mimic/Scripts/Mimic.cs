@@ -63,6 +63,18 @@ namespace MimicSpace
             ResetMimic();
         }
 
+        private void OnEnable()
+        {
+            canCreateLeg = true;
+            foreach (Leg leg in GetComponentsInChildren<Leg>(true))
+            {
+                leg.gameObject.SetActive(false);
+                Destroy(leg.gameObject);
+            }
+            availableLegPool.Clear();
+            legCount = deployedLegs = 0;
+        }
+
         private void ResetMimic()
         {
             foreach (Leg g in GetComponentsInChildren<Leg>(true))

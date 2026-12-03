@@ -50,5 +50,12 @@ namespace SubjectZero.Character.Enemy
                 _heldOpenDoors.Remove(door);
             }
         }
+
+        private void OnDisable()
+        {
+            foreach (var door in _heldOpenDoors.Keys)
+                if (door != null) door.EntityClose();
+            _heldOpenDoors.Clear();
+        }
     }
 }
