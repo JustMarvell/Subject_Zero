@@ -15,8 +15,9 @@ namespace SubjectZero.World
         public LockedDoor[] doors;
         public Transform[] spots;
         public Vector3 areaSize = new Vector3(8f, 3f, 16f);
+        public Vector3 areaCenter = new Vector3(0f, 1.5f, 0f);
 
-        private Bounds Area => new Bounds(transform.position + Vector3.up * areaSize.y * 0.5f, areaSize);
+        private Bounds Area => new Bounds(transform.position + areaCenter, areaSize);
 
         public bool Contains(Vector3 position) => Area.Contains(position);
 
