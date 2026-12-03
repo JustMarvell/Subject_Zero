@@ -28,7 +28,7 @@ namespace SubjectZero.Interaction.Examples
         public void Interact(PlayerController player)
         {
             _isOpen = !_isOpen;
-            AudioManager.Instance.PlaySfx3D(_isOpen ? openClip : closeClip, transform.position);
+            AudioManager.Instance?.PlaySfx3D(_isOpen ? openClip : closeClip, transform.position);
         }
 
         private void Update()

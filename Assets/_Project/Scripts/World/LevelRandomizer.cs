@@ -70,7 +70,7 @@ namespace SubjectZero.World
         private void PlaceKeys(List<LevelRoom> locked, Dictionary<LevelRoom, List<Transform>> freeSpots)
         {
             var keyRooms = new HashSet<LevelRoom>();
-            int count = _rng.Next(minLocks, maxLocks + 1);
+            int count = _rng.Next(minLocks, maxLocks);
 
             for (int i = 0; i < count; i++)
             {
@@ -99,8 +99,12 @@ namespace SubjectZero.World
             SpawnKey(Take(freeSpots[locked[0]]), ExitKeyId, "Exit Key");
         }
 
-        private void SpawnKey(Transform spot, string id, string displayName) =>
-            Instantiate(keyPrefab, spot.position, spot.rotation, spot).Init(id, displayName);
+        private void SpawnKey(Transform spot, string id, string displayName) 
+        {
+            KeycardPickup key = Instantiate(keyPrefab, spot.position, spot.rotation, spot);
+            key.Init(id, displayName);
+            Debug.Log($"Spawned {displayName} at {spot.position}", key);
+        }
 
         private int PlaceItems(List<LevelRoom> locked, Dictionary<LevelRoom, List<Transform>> freeSpots)
         {

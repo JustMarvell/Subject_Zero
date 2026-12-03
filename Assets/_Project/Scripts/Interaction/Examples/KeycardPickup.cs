@@ -18,8 +18,8 @@ namespace SubjectZero.Interaction.Examples
         public void Interact(PlayerController player)
         {
             PlayerKeyItems.Instance.AddItem(itemId);
-            AudioManager.Instance.PlaySfx3D(pickupClip, transform.position);
             Destroy(gameObject);
+            AudioManager.Instance?.PlaySfx3D(pickupClip, transform.position);
         }
     }
 }

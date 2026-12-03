@@ -38,7 +38,7 @@ namespace SubjectZero.Interaction.Examples
         public void Interact(PlayerController player)
         {
             SetOpen(!_isOpen);
-            AudioManager.Instance.PlaySfx3D(_isOpen ? openClip : closeClip, transform.position);
+            AudioManager.Instance?.PlaySfx3D(_isOpen ? openClip : closeClip, transform.position);
         }
 
         /// <summary>Bypasses the key check entirely - used only by the entity.</summary>
