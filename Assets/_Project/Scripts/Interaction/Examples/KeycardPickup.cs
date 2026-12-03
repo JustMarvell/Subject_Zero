@@ -13,6 +13,8 @@ namespace SubjectZero.Interaction.Examples
         public string InteractionPrompt => $"Pick Up {displayName}";
         public bool CanInteract(PlayerController player) => true;
 
+        public void Init(string id, string label) { itemId = id; displayName = label; }
+
         public void Interact(PlayerController player)
         {
             PlayerKeyItems.Instance.AddItem(itemId);

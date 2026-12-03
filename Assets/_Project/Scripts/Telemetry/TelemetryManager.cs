@@ -60,6 +60,8 @@ namespace SubjectZero.Telemetry
         private float _currentDarkStart;
         private Vector3 _lastMoveDir;
 
+        private int _seed, _locks, _batteries, _hiding;
+
         private float? _pendingStimulusTime;
         private PlayerController.LocomotionMode _lastLocomotionMode;
         private bool _lastCrouchState;
@@ -217,6 +219,8 @@ namespace SubjectZero.Telemetry
             _readingIntervals.Add((_currentReadingStart, SessionTime));
         }
 
+        public void SetLayout(int seed, int locks, int batteries, int hiding) => (_seed, _locks, _batteries, _hiding) = (seed, locks, batteries, hiding);
+
         public void ClearPendingReaction() => _pendingStimulusTime = null;
 
         public void RecordResourceConsumed() => _resourceConsumedTimestamps.Add(SessionTime);
@@ -244,6 +248,10 @@ namespace SubjectZero.Telemetry
                 darkness_ratio = IntervalRatio(_darkIntervals, _isDark, _currentDarkStart, windowStart),
                 fight_back_rate = RatePerMinute(_fightBackTimestamps, windowStart),
                 stun_success_rate = StunSuccessRate(windowStart),
+                layout_seed = _seed,
+                lock_count = _locks,
+                battery_count = _batteries,
+                hiding_count = _hiding,
             };
 
             sample.stress_score = StressScoreCalculator.ComputeScore(sample, _weights);

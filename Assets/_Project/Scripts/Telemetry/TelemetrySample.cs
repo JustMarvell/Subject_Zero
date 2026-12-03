@@ -27,5 +27,7 @@ namespace SubjectZero.Telemetry
         public float fight_back_rate;
         public float stun_success_rate;
         public string difficulty_label;
+
+        public int layout_seed, lock_count, battery_count, hiding_count;
     }
 }

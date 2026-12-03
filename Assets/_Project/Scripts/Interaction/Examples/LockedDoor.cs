@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using SubjectZero.Character.Player;
 using SubjectZero.Audio;
+using SubjectZero.World;
 
 namespace SubjectZero.Interaction.Examples
 {
@@ -18,11 +19,12 @@ namespace SubjectZero.Interaction.Examples
 
         private Quaternion _closedRotation, _openRotation;
         private bool _isOpen;
+        private LevelRoom _room;
+        private string _label;
 
         public string InteractionPrompt =>
-            PlayerKeyItems.Instance != null && PlayerKeyItems.Instance.HasItem(requiredItemId)
-                ? (_isOpen ? "Close Door" : "Open Door")
-                : "Locked";
+            !IsUsable ? (_label == null ? "Locked" : $"Locked ({_label})")
+            : _isOpen ? "Close Door" : "Open Door";
 
         private void Awake()
         {
@@ -31,8 +33,7 @@ namespace SubjectZero.Interaction.Examples
             SyncObstacle();
         }
 
-        public bool CanInteract(PlayerController player) =>
-            PlayerKeyItems.Instance != null && PlayerKeyItems.Instance.HasItem(requiredItemId);
+        public bool CanInteract(PlayerController player) => IsUsable;
 
         public void Interact(PlayerController player)
         {
@@ -44,10 +45,24 @@ namespace SubjectZero.Interaction.Examples
         public void EntityOpen() => SetOpen(true);
         public void EntityClose() => SetOpen(false);
 
+        private bool HasKey => string.IsNullOrEmpty(requiredItemId) || (PlayerKeyItems.Instance != null && PlayerKeyItems.Instance.HasItem(requiredItemId));
+
+        // Always usable from inside the room, so the player can't be trapped.
+        private bool IsUsable => HasKey ||
+            (_room != null && PlayerKeyItems.Instance != null &&
+             _room.Contains(PlayerKeyItems.Instance.transform.position));
+
         private void SetOpen(bool open)
         {
             _isOpen = open;
             SyncObstacle();
+        }
+
+        public void SetLock(string itemId, string label, LevelRoom room)
+        {
+            requiredItemId = itemId;
+            _label = label;
+            _room = room;
         }
 
         private void SyncObstacle()
